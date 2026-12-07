@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    match /profiles/{userId} {
+      allow read: if verified();
+      allow create: if signedIn() && request.auth.uid == userId;
+      allow update: if verified() && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    match /services/{serviceId} {
+      allow read: if verified();
+      allow create: if verified()
+        && request.resource.data.user_id == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.price is number
+        && request.resource.data.price >= 0;
+      allow update: if verified()
+        && resource.data.user_id == request.auth.uid
+        && request.resource.data.user_id == request.auth.uid;
+      allow delete: if verified() && resource.data.user_id == request.auth.uid;
+    }
+
+    match /job_requests/{requestId} {
+      allow read: if verified()
+        && (resource.data.requester_id == request.auth.uid
+          || resource.data.provider_id == request.auth.uid);
+      allow create: if verified()
+        && request.resource.data.requester_id == request.auth.uid
+        && request.resource.data.provider_id != request.auth.uid
+        && request.resource.data.service_id is string
+        && get(/databases/$(database)/documents/services/$(request.resource.data.service_id)).data.user_id
+          == request.resource.data.provider_id;
+      allow update: if verified()
+        && (resource.data.requester_id == request.auth.uid
+          || resource.data.provider_id == request.auth.uid)
+        && request.resource.data.requester_id == resource.data.requester_id
+        && request.resource.data.provider_id == resource.data.provider_id;
+      allow delete: if false;
+    }
+
+    match /messages/{messageId} {
+      allow read: if verified()
+        && (resource.data.sender_id == request.auth.uid
+          || resource.data.receiver_id == request.auth.uid);
+      allow create: if verified()
+        && request.resource.data.sender_id == request.auth.uid
+        && request.resource.data.receiver_id != request.auth.uid
+        && request.resource.data.content is string
+        && request.resource.data.content.size() <= 5000
+        && (request.resource.data.content.size() > 0
+          || request.resource.data.attachment_url is string);
+      allow update, delete: if false;
+    }
+
+    match /connection_requests/{requestId} {
+      allow read: if verified()
+        && (resource.data.sender_id == request.auth.uid
+          || resource.data.receiver_id == request.auth.uid);
+      allow create: if verified()
+        && request.resource.data.sender_id == request.auth.uid
+        && request.resource.data.receiver_id != request.auth.uid
+        && request.resource.data.status == "pending";
+      allow update: if verified()
+        && resource.data.receiver_id == request.auth.uid
+        && resource.data.status == "pending"
+        && (request.resource.data.status == "accepted"
+          || request.resource.data.status == "refused");
+      allow delete: if verified()
+        && (resource.data.sender_id == request.auth.uid
+          || resource.data.receiver_id == request.auth.uid);
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if verified();
+      allow create: if verified()
+        && request.resource.data.reviewer_id == request.auth.uid
+        && request.resource.data.service_owner_id != request.auth.uid
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string;
+      allow update, delete: if verified()
+        && resource.data.reviewer_id == request.auth.uid;
+    }
+  }
+}

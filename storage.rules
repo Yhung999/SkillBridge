@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    match /profile-images/{userId}/{fileName} {
+      allow read: if verified();
+      allow create, update: if verified()
+        && request.auth.uid == userId
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if verified() && request.auth.uid == userId;
+    }
+
+    match /message-attachments/{senderId}/{receiverId}/{fileId} {
+      allow read: if verified()
+        && (request.auth.uid == senderId || request.auth.uid == receiverId);
+      allow create: if verified()
+        && request.auth.uid == senderId
+        && request.resource.size < 10 * 1024 * 1024;
+      allow update, delete: if verified() && request.auth.uid == senderId;
+    }
+  }
+}
