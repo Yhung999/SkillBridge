@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkillBridge - Mobile Development Project Report</title>
+  <style>
+    :root { --green:#2f8f5b; --ink:#171820; --muted:#667085; --line:#dde3df; --soft:#edf7f1; --bg:#f5f7f6; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial,Helvetica,sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+    .page { max-width:1000px; margin:32px auto; background:white; padding:52px; box-shadow:0 8px 30px rgba(23,24,32,.08); }
+    h1 { font-size:38px; margin:0 0 8px; } h2 { font-size:27px; border-bottom:2px solid var(--line); padding-bottom:8px; margin-top:44px; }
+    h3 { font-size:19px; margin-top:28px; } p,li { font-size:15px; } a { color:#18744a; }
+    .cover { text-align:center; min-height:460px; display:flex; flex-direction:column; justify-content:center; page-break-after:always; }
+    .cover h1 { font-size:48px; } .tag { color:var(--green); font-weight:bold; letter-spacing:2px; }
+    .meta { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:28px auto 0; max-width:620px; text-align:left; }
+    .meta div { background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:14px; }
+    .screens { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:18px 0; }
+    .screen { border:1px solid var(--line); border-radius:14px; padding:12px; background:#fafbfa; break-inside:avoid; }
+    .screen img { width:100%; max-height:520px; object-fit:contain; display:block; border-radius:8px; }
+    .screen p { margin:8px 4px 2px; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 22px; } th,td { border:1px solid var(--line); padding:10px; text-align:left; vertical-align:top; }
+    th { background:var(--soft); } code { font-family:Consolas,monospace; } pre { background:#171820; color:#edf7f1; padding:18px; border-radius:12px; overflow:auto; font-size:13px; break-inside:avoid; }
+    .callout { background:var(--soft); border-left:5px solid var(--green); padding:14px 18px; border-radius:8px; }
+    .section-number { display:inline-block; min-width:36px; height:36px; border-radius:18px; background:var(--green); color:white; text-align:center; line-height:36px; margin-right:8px; }
+    .small { color:var(--muted); font-size:13px; }
+    @media print { body { background:white; } .page { max-width:none; margin:0; padding:38px; box-shadow:none; } .screen img { max-height:430px; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="cover">
+      <div class="tag">MOBILE DEVELOPMENT PROJECT</div>
+      <h1>SkillBridge</h1>
+      <p style="font-size:20px;color:#667085">Student Services, Recruitment, Connections, Messaging and Reviews</p>
+      <div class="meta">
+        <div><strong>Platform</strong><br>Expo / React Native / TypeScript</div>
+        <div><strong>Backend</strong><br>Firebase Authentication / Firestore / Storage</div>
+        <div><strong>Navigation</strong><br>Expo Router with four tabs</div>
+        <div><strong>Submission purpose</strong><br>Mobile application project documentation</div>
+      </div>
+    </section>
+
+    <h2>1. Project Background and Purpose</h2>
+    <p>SkillBridge is a cross-platform mobile marketplace for students and recruiters. The application gives a job seeker a place to advertise a skill or service, discover opportunities, communicate with another member and build a professional connection. Recruiters can identify candidates, publish opportunities, contact job seekers and accept or refuse connection requests.</p>
+    <p>The central problem is that capable students may not have one easy, searchable place to present their abilities or find people who need them. SkillBridge solves this by combining account verification, profile information, service listings, direct messages, connection management and reviews in one application.</p>
+    <div class="callout"><strong>Main goal:</strong> convert a normal mobile profile into a usable professional network where people can find talent, offer services, request work and discuss opportunities.</div>
+
+    <h2>2. Main Features</h2>
+    <table>
+      <tr><th>Feature</th><th>Purpose</th><th>Firebase data or service</th></tr>
+      <tr><td>Account registration</td><td>Creates an authenticated account</td><td>Firebase Authentication</td></tr>
+      <tr><td>Email verification</td><td>Restricts protected features until the email is verified</td><td>Firebase user <code>emailVerified</code></td></tr>
+      <tr><td>Profile</td><td>Stores name, photo, bio, skills and account role</td><td><code>profiles/{uid}</code></td></tr>
+      <tr><td>Job seeker / recruiter role</td><td>Shows whether a member is seeking opportunities or recruiting</td><td><code>account_type</code></td></tr>
+      <tr><td>Services and opportunities</td><td>Publishes and discovers services or jobs</td><td><code>services</code></td></tr>
+      <tr><td>Job requests</td><td>Tracks an application/request for a service</td><td><code>job_requests</code></td></tr>
+      <tr><td>Connections</td><td>Requires sender and receiver approval</td><td><code>connection_requests</code></td></tr>
+      <tr><td>Messaging</td><td>Stores text and attachment conversations</td><td><code>messages</code> and Storage</td></tr>
+      <tr><td>Reviews</td><td>Records ratings and comments for a service</td><td><code>reviews</code></td></tr>
+    </table>
+
+    <h2>3. App Screenshots</h2>
+    <div class="screens">
+      <figure class="screen"><img src="./submission-assets/WhatsApp Image 2026-12-07 at 7.25.49 PM.jpeg"><figcaption><strong>Services screen.</strong> The posting card opens the service form. Existing listings show title, provider, description and price.</figcaption></figure>
+      <figure class="screen"><img src="./submission-assets/WhatsApp Image 2026-12-07 at 7.25.50 PM.jpeg"><figcaption><strong>Home screen.</strong> The search bar filters opportunities. Categories and popular chips provide shortcuts. Saved items use bookmarks.</figcaption></figure>
+      <figure class="screen"><img src="./submission-assets/WhatsApp Image 2026-12-07 at 7.25.51 PM.jpeg"><figcaption><strong>Profile appearance.</strong> The user selects light/dark mode and an accent colour. Changes are persisted locally.</figcaption></figure>
+      <figure class="screen"><img src="./submission-assets/WhatsApp Image 2026-12-07 at 7.25.52 PM.jpeg"><figcaption><strong>Chat screen.</strong> Sent messages align on the right. The header identifies the recipient and their role.</figcaption></figure>
+      <figure class="screen"><img src="./submission-assets/WhatsApp Image 2026-12-07 at 7.25.52 PM (1).jpeg"><figcaption><strong>Profile screen.</strong> It includes profile photo, verification state, SkillBridge UID, account type, appearance, skills and logout.</figcaption></figure>
+    </div>
+
+    <h2>4. Navigation and the Four Tabs</h2>
+    <table>
+      <tr><th>Tab</th><th>Source</th><th>Responsibilities</th></tr>
+      <tr><td>Home</td><td><code>app/(tabs)/home.tsx</code></td><td>Personal welcome, opportunity search, category filtering, popular categories, recent listings and bookmarks.</td></tr>
+      <tr><td>Services</td><td><code>app/(tabs)/services.tsx</code></td><td>Lists services and opens the form used to publish a listing.</td></tr>
+      <tr><td>Messages</td><td><code>app/(tabs)/messages.tsx</code></td><td>Lists conversations, finds users by UID, sends connection requests and manages incoming accept/refuse actions.</td></tr>
+      <tr><td>Profile</td><td><code>app/(tabs)/profile.tsx</code></td><td>Edits profile data and photo, displays the SkillBridge UID, selects account role and appearance, and signs out.</td></tr>
+    </table>
+    <p>The tab layout is declared in <code>app/(tabs)/_layout.tsx</code>. It uses <code>Tabs</code> and <code>Ionicons</code>. Expo Router maps each tab name to the matching source file. The root layout in <code>app/_layout.tsx</code> verifies authentication before protected screens are displayed.</p>
+
+    <h2>5. Authentication Flow</h2>
+    <h3>Firebase initialization</h3>
+    <p><code>lib/firebase.ts</code> initializes Firebase with environment variables and exports <code>auth</code>, <code>db</code>, and <code>storage</code>. Native apps use AsyncStorage to retain login state. The web build uses normal Firebase browser persistence.</p>
+    <h3>Signup</h3>
+    <ol>
+      <li>The app validates name, email, password length and password confirmation.</li>
+      <li><code>createUserWithEmailAndPassword</code> creates the account.</li>
+      <li><code>updateProfile</code> writes the display name.</li>
+      <li><code>setDoc</code> creates <code>profiles/{uid}</code> with the default <code>job_seeker</code> role.</li>
+      <li><code>sendEmailVerification</code> sends Firebase's activation link.</li>
+      <li>The app redirects to the verification screen.</li>
+    </ol>
+    <h3>Login and route protection</h3>
+    <p><code>onIdTokenChanged</code> in <code>AuthContext</code> keeps the current user and loading state synchronized. The route guard sends signed-out users to login, unverified users to verification and verified users to protected tabs.</p>
+
+    <h2>6. Detailed Service Function</h2>
+    <p>The service feature is implemented by <code>app/(tabs)/services.tsx</code> and <code>app/service/[id].tsx</code>. It consists of listing, posting, loading details, requesting, bookmarking and reviewing.</p>
+
+    <h3>6.1 Service data type</h3>
+    <pre><code>type Service = {
+  id: string;
+  title: string;
+  description?: string;
+  category?: string;
+  price: number;
+  user_id: string;
+  full_name?: string;
+  location?: string;
+  job_type?: string;
+  level?: string;
+};</code></pre>
+    <p><code>id</code> is the Firestore document ID. <code>user_id</code> identifies the provider and is used for ownership checks. <code>job_type</code>, <code>level</code> and <code>location</code> provide the reference-style opportunity metadata. Optional fields are not guaranteed to exist in older listings.</p>
+
+    <h3>6.2 Loading services</h3>
+    <pre><code>const result = await getDocs(
+  query(collection(db, "services"), orderBy("created_at", "desc"))
+);</code></pre>
+    <p><code>collection(db, "services")</code> selects the service collection. <code>orderBy("created_at", "desc")</code> returns the newest opportunities first. <code>getDocs</code> performs one read and returns a snapshot. Each document is converted into a typed <code>Service</code> object using <code>{ id: service.id, ...service.data() }</code>.</p>
+
+    <h3>6.3 Publishing a service</h3>
+    <pre><code>await addDoc(collection(db, "services"), {
+  user_id: user.uid,
+  full_name: user.displayName || "Student",
+  title: title.trim(),
+  description: description.trim(),
+  category: category.trim(),
+  price: amount,
+  location: location.trim(),
+  job_type: jobType,
+  level,
+  created_at: serverTimestamp()
+});</code></pre>
+    <p>This creates a random service document. <code>serverTimestamp</code> is resolved by the Firestore server, preventing devices with incorrect clocks from changing record order. <code>trim()</code> removes accidental outer spaces. The price is converted into a number and checked to ensure it is finite and non-negative.</p>
+
+    <h3>6.4 Service details</h3>
+    <p><code>app/service/[id].tsx</code> reads the dynamic route parameter <code>id</code>. <code>getDoc(doc(db, "services", id))</code> loads the document. It displays provider, category, title, description, compensation, location, job type and level. The back and bookmark controls operate locally and in Firestore.</p>
+
+    <h3>6.5 Applying for or requesting a service</h3>
+    <p>The Apply button calls <code>request</code>. It first rejects signed-out users and the provider of the same listing. It then checks for an existing document whose <code>requester_id</code> equals the current UID and whose <code>service_id</code> equals this listing. This prevents duplicate applications.</p>
+    <pre><code>await addDoc(collection(db, "job_requests"), {
+  requester_id: user.uid,
+  provider_id: item.user_id,
+  service_id: item.id,
+  description: `I am interested in your service: ${item.title}`,
+  status: "pending",
+  created_at: serverTimestamp()
+});</code></pre>
+
+    <h3>6.6 Bookmarking a service</h3>
+    <p>A bookmark is saved inside the user's profile as <code>saved_services</code>, an array of service IDs. Adding or removing an ID updates both Firestore and the local React state. If Firestore rejects the write, the previous state is restored and an alert is shown.</p>
+
+    <h3>6.7 Service reviews</h3>
+    <p>Reviews are loaded with <code>where("service_id", "==", item.id)</code>. The service owner cannot review their own listing. A user selects a rating from 1 to 5 and writes a comment. The document ID is <code>{reviewerUid}_{serviceId}</code>, preventing duplicate reviews by the same person for the same listing.</p>
+    <pre><code>rating is number
+rating >= 1
+rating <= 5
+comment is string
+reviewer_id == request.auth.uid
+service_owner_id != request.auth.uid</code></pre>
+
+    <h2>7. Database Structure</h2>
+    <table>
+      <tr><th>Collection / document</th><th>Fields</th><th>Meaning</th></tr>
+      <tr><td><code>profiles/{uid}</code></td><td>full_name, email, bio, skills, account_type, avatar_url, avatar_path, saved_services</td><td>Public account/profile information and user preferences.</td></tr>
+      <tr><td><code>services/{serviceId}</code></td><td>user_id, full_name, title, description, category, price, location, job_type, level, created_at</td><td>One opportunity or offered service.</td></tr>
+      <tr><td><code>job_requests/{requestId}</code></td><td>requester_id, provider_id, service_id, description, status, created_at</td><td>An application/request for a specific listing.</td></tr>
+      <tr><td><code>connection_requests/{requestId}</code></td><td>sender_id, sender_name, receiver_id, status, created_at, responded_at</td><td>A pending, accepted or refused connection.</td></tr>
+      <tr><td><code>messages/{messageId}</code></td><td>sender_id, receiver_id, sender_name, content, created_at, attachment fields</td><td>A text or attachment message between two users.</td></tr>
+      <tr><td><code>reviews/{reviewId}</code></td><td>reviewer_id, reviewer_name, service_owner_id, service_id, rating, comment, created_at</td><td>One review for one listing.</td></tr>
+    </table>
+
+    <h2>8. Connection and Messaging Context</h2>
+    <h3>Connection requests</h3>
+    <p>Users do not become contacts automatically. Searching a SkillBridge ID displays the profile and role. The Connect button creates a pending request. The receiver can Accept or Refuse it. The UI removes pending requests from the receiver's list after a response.</p>
+    <pre><code>{
+  sender_id: user.uid,
+  sender_name: user.displayName,
+  receiver_id: person.id,
+  status: "pending",
+  created_at: serverTimestamp()
+}</code></pre>
+    <p>The Firestore rule allows only the receiver to update a pending request and only to <code>accepted</code> or <code>refused</code>. Sender and receiver IDs cannot be changed during the update.</p>
+
+    <h3>Conversation list</h3>
+    <p>The Messages screen executes two reads: one for messages sent by the current user and one for messages received by the current user. It combines the two arrays, sorts them by time and calculates the unique partner IDs. Profile documents provide names, avatars and account roles.</p>
+
+    <h3>Chat screen</h3>
+    <p><code>app/chat/[id].tsx</code> creates two real-time listeners. One listens to sent messages and the other to received messages. <code>onSnapshot</code> updates the UI without requiring a manual reload.</p>
+    <ul>
+      <li><code>mine</code> is true if <code>sender_id</code> equals the current UID.</li>
+      <li>Sent bubbles use the accent colour and align right.</li>
+      <li>Received bubbles use a card background and align left.</li>
+      <li>Timestamps show time for today's messages and date/time for older messages.</li>
+      <li>Images are displayed inline; files open with <code>Linking.openURL</code>.</li>
+      <li>Attachments are uploaded to <code>message-attachments/{sender}/{receiver}/{messageId}</code>.</li>
+    </ul>
+
+    <h2>9. Profile and Account Type Context</h2>
+    <p><code>app/(tabs)/profile.tsx</code> loads <code>profiles/{uid}</code> and synchronizes state with the document. The account type has two values:</p>
+    <table>
+      <tr><th>Value</th><th>Display label</th><th>Meaning</th></tr>
+      <tr><td><code>job_seeker</code></td><td>Looking for opportunities</td><td>The user is presenting skills or seeking work.</td></tr>
+      <tr><td><code>recruiter</code></td><td>Recruiter</td><td>The user is recruiting or hiring talent.</td></tr>
+    </table>
+    <p>The label is shown in search results, conversation headers and the Profile tab. Saving a profile also updates the Firebase display name. The user's UID is copied as the shareable SkillBridge ID.</p>
+
+    <h2>10. Appearance Context</h2>
+    <p><code>context/ThemeContext.tsx</code> stores mode and accent preference in AsyncStorage under <code>@skillbridge/appearance</code>. It exposes <code>setMode</code> and <code>setAccent</code>, while <code>getColors</code> creates the final colour map. Light mode and dark mode affect background, card, text and input colours. Accent choices affect selected controls and links.</p>
+
+    <h2>11. Firestore and Storage Security</h2>
+    <h3>Authorization functions</h3>
+    <pre><code>function signedIn() {
+  return request.auth != null;
+}
+
+function verified() {
+  return signedIn() &amp;&amp; request.auth.token.email_verified == true;
+}</code></pre>
+    <p><code>signedIn</code> checks that Firebase created an authenticated session. <code>verified</code> requires both authentication and the <code>email_verified</code> token claim. The verified check prevents an unverified account from reading most protected data.</p>
+
+    <h3>Key service rules</h3>
+    <ul>
+      <li><code>profiles</code> can be read by verified users and updated only by the matching UID.</li>
+      <li><code>services</code> can be created only with the current UID as <code>user_id</code>.</li>
+      <li>Only the service owner can update or delete a listing.</li>
+      <li>Job requests require the requester UID and correct provider UID.</li>
+      <li>Messages can be read only by sender or receiver.</li>
+      <li>Connection requests can be accepted/refused only by the receiver.</li>
+      <li>Reviews cannot be created for the user's own service and must contain an allowed rating.</li>
+    </ul>
+    <p class="callout"><strong>Important:</strong> client-side route protection improves user experience, but Firebase rules are the real server-side security boundary.</p>
+
+    <h2>12. Setup and Firebase Publishing</h2>
+    <ol>
+      <li>Create or open the Firebase project.</li>
+      <li>Enable Email/Password authentication.</li>
+      <li>Create Firestore in the required region.</li>
+      <li>Enable Firebase Storage.</li>
+      <li>Register a Web app and copy its public configuration values into <code>.env</code>.</li>
+      <li>Publish <code>firestore.rules</code> under Firestore Rules.</li>
+      <li>Publish <code>storage.rules</code> under Storage Rules.</li>
+      <li>Start the app with <code>npx expo start -c</code>.</li>
+    </ol>
+
+    <h2>13. Testing Record</h2>
+    <table>
+      <tr><th>Test</th><th>Expected result</th><th>Status</th></tr>
+      <tr><td>Sign up</td><td>Account, profile and verification email are created</td><td>Test with Firebase project</td></tr>
+      <tr><td>Sign in</td><td>Verified users enter tabs</td><td>Test with Firebase project</td></tr>
+      <tr><td>Post service</td><td>Firestore document appears as newest listing</td><td>Test with Firebase project</td></tr>
+      <tr><td>Apply</td><td>A pending job request is created once</td><td>Test with two accounts</td></tr>
+      <tr><td>Connect</td><td>Receiver can accept or refuse</td><td>Test with two accounts</td></tr>
+      <tr><td>Message</td><td>Sent/received bubbles update in real time</td><td>Test with two accounts</td></tr>
+      <tr><td>Review</td><td>Rating and comment appear on the service</td><td>Test with a second account</td></tr>
+      <tr><td>Change appearance</td><td>Mode and accent remain after reopening</td><td>Test on device</td></tr>
+    </table>
+
+    <h2>14. Links and Submission Information</h2>
+    <ul>
+      <li><strong>GitHub repository:</strong> <a href="https://github.com/Yhung999/SkillBridge">https://github.com/Yhung999/SkillBridge</a></li>
+      <li><strong>Firebase Console:</strong> <a href="https://console.firebase.google.com/">https://console.firebase.google.com/</a></li>
+      <li><strong>Expo documentation:</strong> <a href="https://docs.expo.dev/">https://docs.expo.dev/</a></li>
+      <li><strong>React Native documentation:</strong> <a href="https://reactnative.dev/">https://reactnative.dev/</a></li>
+      <li><strong>Firestore documentation:</strong> <a href="https://firebase.google.com/docs/firestore">https://firebase.google.com/docs/firestore</a></li>
+      <li><strong>Firebase Security Rules:</strong> <a href="https://firebase.google.com/docs/rules">https://firebase.google.com/docs/rules</a></li>
+    </ul>
+
+    <h2>15. Source Files Explained</h2>
+    <table>
+      <tr><th>File</th><th>Purpose</th></tr>
+      <tr><td><code>app/_layout.tsx</code></td><td>Root providers and authentication route protection.</td></tr>
+      <tr><td><code>app/(tabs)/_layout.tsx</code></td><td>Bottom tab navigation.</td></tr>
+      <tr><td><code>app/(tabs)/home.tsx</code></td><td>Discovery, search and bookmarks.</td></tr>
+      <tr><td><code>app/(tabs)/services.tsx</code></td><td>Service list and publishing form.</td></tr>
+      <tr><td><code>app/service/[id].tsx</code></td><td>Details, application, message and review actions.</td></tr>
+      <tr><td><code>app/(tabs)/messages.tsx</code></td><td>Conversation, user search and connection request list.</td></tr>
+      <tr><td><code>app/chat/[id].tsx</code></td><td>Real-time chat and attachments.</td></tr>
+      <tr><td><code>app/(tabs)/profile.tsx</code></td><td>Profile, account role and appearance.</td></tr>
+      <tr><td><code>context/AuthContext.tsx</code></td><td>Current user and sign-out state.</td></tr>
+      <tr><td><code>context/ThemeContext.tsx</code></td><td>Light/dark and accent preferences.</td></tr>
+      <tr><td><code>lib/firebase.ts</code></td><td>Firebase initialization.</td></tr>
+      <tr><td><code>lib/uploads.ts</code></td><td>Uploads profile and chat files.</td></tr>
+      <tr><td><code>firestore.rules</code></td><td>Firestore server-side authorization.</td></tr>
+      <tr><td><code>storage.rules</code></td><td>Profile photo and attachment authorization.</td></tr>
+    </table>
+
+    <h2>16. Conclusion</h2>
+    <p>SkillBridge combines authentication, account roles, a searchable opportunity system, connections, real-time chat, file sharing and reviews. The user interface follows a calm, mobile-first design with clear cards, green accents, category colours and bottom-tab navigation. Firebase supplies persistent users and data, while security rules restrict each operation to authorized accounts.</p>
+  </main>
+</body>
+</html>

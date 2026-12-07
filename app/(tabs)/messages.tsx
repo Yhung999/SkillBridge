@@ -3,6 +3,8 @@ import { Alert, ActivityIndicator, Pressable, ScrollView, Text, View } from "rea
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { collection, doc, getDoc, getDocs, addDoc, updateDoc, serverTimestamp, query as firestoreQuery, Timestamp, where } from "firebase/firestore";
+import { getIdToken, reload } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { Avatar, Field, Heading, styles } from "@/components/UI";
@@ -96,13 +98,30 @@ export default function Messages() {
   useEffect(() => {
     if (!user) { setIncomingRequests([]); return; }
     let active = true;
-    void getDocs(firestoreQuery(collection(db, "connection_requests"), where("receiver_id", "==", user.uid), where("status", "==", "pending")))
-      .then(snapshot => {
-        if (active) setIncomingRequests(snapshot.docs.map(request => ({ id: request.id, ...request.data() } as ConnectionRequest)));
-      })
-      .catch(error => {
-        if (active) Alert.alert("Could not load connection requests", error instanceof Error ? error.message : "Please try again.");
-      });
+    const loadRequests = async () => {
+      try {
+        await reload(user).catch(() => undefined);
+        await getIdToken(auth.currentUser || user, true).catch(() => undefined);
+        const snapshot = await getDocs(firestoreQuery(
+          collection(db, "connection_requests"),
+          where("receiver_id", "==", user.uid)
+        ));
+        if (active) {
+          setIncomingRequests(snapshot.docs
+            .map(request => ({ id: request.id, ...request.data() } as ConnectionRequest))
+            .filter(request => request.status === "pending"));
+        }
+      } catch (error) {
+        if (active) {
+          const message = error instanceof Error ? error.message : "Please try again.";
+          console.warn("Could not load connection requests", error);
+          if (!message.toLowerCase().includes("permission")) {
+            Alert.alert("Could not load connection requests", message);
+          }
+        }
+      }
+    };
+    void loadRequests();
     return () => { active = false; };
   }, [user?.uid]);
 
@@ -137,6 +156,18 @@ export default function Messages() {
     if (!user) return;
     setConnectionActionId(person.id);
     try {
+      const existing = await getDocs(firestoreQuery(
+        collection(db, "connection_requests"),
+        where("sender_id", "==", user.uid)
+      ));
+      const alreadyRequested = existing.docs.some(request => {
+        const data = request.data();
+        return data.receiver_id === person.id && data.status === "pending";
+      });
+      if (alreadyRequested) {
+        Alert.alert("Request already sent", `You already sent ${person.full_name} a connection request.`);
+        return;
+      }
       await addDoc(collection(db, "connection_requests"), {
         sender_id: user.uid,
         sender_name: user.displayName || "SkillBridge member",

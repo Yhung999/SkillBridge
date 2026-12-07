@@ -73,6 +73,8 @@ service cloud.firestore {
       allow update: if verified()
         && resource.data.receiver_id == request.auth.uid
         && resource.data.status == "pending"
+        && request.resource.data.sender_id == resource.data.sender_id
+        && request.resource.data.receiver_id == resource.data.receiver_id
         && (request.resource.data.status == "accepted"
           || request.resource.data.status == "refused");
       allow delete: if verified()

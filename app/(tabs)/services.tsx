@@ -7,7 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Button, Field, Heading, styles } from "@/components/UI";
 import { useTheme } from "@/context/ThemeContext";
 
-type Service = { id: string; title: string; description?: string; category?: string; price: number; user_id: string; full_name?: string };
+type Service = { id: string; title: string; description?: string; category?: string; price: number; user_id: string; full_name?: string; location?: string; job_type?: string; level?: string };
 
 export default function Services() {
   const { user } = useAuth();
@@ -18,6 +18,9 @@ export default function Services() {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
   const [price, setPrice] = useState("");
+  const [location, setLocation] = useState("");
+  const [jobType, setJobType] = useState("Remote");
+  const [level, setLevel] = useState("Entry level");
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
 
@@ -50,9 +53,12 @@ export default function Services() {
         description: description.trim(),
         category: category.trim(),
         price: amount,
+        location: location.trim(),
+        job_type: jobType,
+        level: level,
         created_at: serverTimestamp()
       });
-      setTitle(""); setDescription(""); setCategory(""); setPrice(""); setShowForm(false);
+      setTitle(""); setDescription(""); setCategory(""); setPrice(""); setLocation(""); setJobType("Remote"); setLevel("Entry level"); setShowForm(false);
       await load();
     } catch (error) {
       Alert.alert("Could not post", error instanceof Error ? error.message : "Please try again.");
@@ -79,6 +85,25 @@ export default function Services() {
       <Field placeholder="Service title" value={title} onChangeText={setTitle} />
       <Field placeholder="Description" value={description} onChangeText={setDescription} multiline />
       <Field placeholder="Category e.g. Design" value={category} onChangeText={setCategory} />
+      <Field placeholder="Location e.g. Lagos or Remote" value={location} onChangeText={setLocation} />
+      <Text style={[styles.label, { color: colors.muted }]}>Job type</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 13 }}>
+        {["Remote", "On-site", "Hybrid", "Freelance"].map(option => {
+          const selected = jobType === option;
+          return <Pressable key={option} onPress={() => setJobType(option)} style={{ borderRadius: 18, borderWidth: 1, borderColor: selected ? colors.accent : colors.line, backgroundColor: selected ? colors.accentSoft : colors.input, paddingVertical: 8, paddingHorizontal: 12 }}>
+            <Text style={{ color: selected ? colors.accent : colors.ink, fontWeight: "700", fontSize: 12 }}>{option}</Text>
+          </Pressable>;
+        })}
+      </View>
+      <Text style={[styles.label, { color: colors.muted }]}>Experience level</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 13 }}>
+        {["Entry level", "Intermediate", "Senior"].map(option => {
+          const selected = level === option;
+          return <Pressable key={option} onPress={() => setLevel(option)} style={{ borderRadius: 18, borderWidth: 1, borderColor: selected ? colors.accent : colors.line, backgroundColor: selected ? colors.accentSoft : colors.input, paddingVertical: 8, paddingHorizontal: 12 }}>
+            <Text style={{ color: selected ? colors.accent : colors.ink, fontWeight: "700", fontSize: 12 }}>{option}</Text>
+          </Pressable>;
+        })}
+      </View>
       <Field placeholder="Price in Naira (optional)" value={price} onChangeText={setPrice} keyboardType="numeric" />
       <Button title="Publish service" onPress={post} loading={posting} />
     </View>}

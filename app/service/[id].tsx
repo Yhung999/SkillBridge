@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, router } from "expo-router";
 import { addDoc, collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
-import { Button, Field, Heading, styles } from "@/components/UI";
+import { Button, Field, styles } from "@/components/UI";
 import { useTheme } from "@/context/ThemeContext";
 
 type ServiceDetail = {
@@ -15,6 +16,9 @@ type ServiceDetail = {
   price: number;
   user_id: string;
   full_name?: string;
+  location?: string;
+  job_type?: string;
+  level?: string;
 };
 
 export default function ServiceDetails() {
@@ -28,6 +32,8 @@ export default function ServiceDetails() {
   const [reviewComment, setReviewComment] = useState("");
   const [reviewing, setReviewing] = useState(false);
   const [ownReview, setOwnReview] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [applying, setApplying] = useState(false);
   useEffect(() => {
     if (!id) { setLoading(false); return; }
     setLoading(true);
@@ -54,6 +60,34 @@ export default function ServiceDetails() {
       })
       .catch(error => console.warn("Could not load reviews", error));
   }, [item?.id, user?.uid]);
+
+  useEffect(() => {
+    if (!user || !item) return;
+    void getDoc(doc(db, "profiles", user.uid))
+      .then(profile => {
+        const savedServices = profile.data()?.saved_services;
+        setSaved(Array.isArray(savedServices) && savedServices.includes(item.id));
+      })
+      .catch(error => console.warn("Could not load saved opportunity", error));
+  }, [item?.id, user?.uid]);
+
+  const toggleSaved = async () => {
+    if (!user || !item) return;
+    try {
+      const profileRef = doc(db, "profiles", user.uid);
+      const profile = await getDoc(profileRef);
+      const savedServices: string[] = Array.isArray(profile.data()?.saved_services)
+        ? profile.data()!.saved_services
+        : [];
+      const next = saved
+        ? savedServices.filter(id => id !== item.id)
+        : [...savedServices.filter(id => id !== item.id), item.id];
+      await setDoc(profileRef, { saved_services: next }, { merge: true });
+      setSaved(!saved);
+    } catch (error) {
+      Alert.alert("Could not update bookmark", error instanceof Error ? error.message : "Please try again.");
+    }
+  };
 
   const submitReview = async () => {
     if (!user || !item) return;
@@ -88,7 +122,17 @@ export default function ServiceDetails() {
   const request = async () => {
     if (!user) return Alert.alert("Sign in required", "Log in before requesting a service.");
     if (!item || item.user_id === user.uid) return Alert.alert("Your service", "You cannot request your own service.");
+    setApplying(true);
     try {
+      const existing = await getDocs(query(
+        collection(db, "job_requests"),
+        where("requester_id", "==", user.uid),
+        where("service_id", "==", item.id)
+      ));
+      if (!existing.empty) {
+        Alert.alert("Already applied", "You have already requested this opportunity.");
+        return;
+      }
       await addDoc(collection(db, "job_requests"), {
         requester_id: user.uid,
         provider_id: item.user_id,
@@ -100,6 +144,8 @@ export default function ServiceDetails() {
       Alert.alert("Request sent", "Your request has been sent to the service provider.");
     } catch (error) {
       Alert.alert("Request failed", error instanceof Error ? error.message : "Please try again.");
+    } finally {
+      setApplying(false);
     }
   };
   const message = async () => {
@@ -113,10 +159,69 @@ export default function ServiceDetails() {
   const averageRating = reviews.length
     ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
     : 0;
+  const descriptionLines = (item.description || "")
+    .split(/\n+/)
+    .map(line => line.replace(/^\s*[-•]\s*/, "").trim())
+    .filter(Boolean);
+  const descriptionItems = descriptionLines.length > 1
+    ? descriptionLines
+    : (item.description || "").split(/(?<=[.!?])\s+/).filter(Boolean);
   return <ScrollView style={[styles.screen, { backgroundColor: colors.bg }]} contentContainerStyle={styles.content}>
-    <Heading title={item.title} subtitle={`${item.category || "General"} · Posted by ${item.full_name || "Student"}`} />
-    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}><Text style={{ fontSize: 15, lineHeight: 23, color: colors.ink }}>{item.description}</Text><Text style={{ fontWeight: "900", fontSize: 20, marginTop: 16, color: colors.accent }}>{Number(item.price) ? `₦${Number(item.price).toLocaleString()}` : "Price negotiable"}</Text></View>
-    {item.user_id !== user?.uid && <><Button title="Request this service" onPress={request} /><View style={{ height: 10 }} /><Button title="Message student" onPress={message} secondary /></>}
+    <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 22 }}>
+      <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back" style={{ width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", marginRight: 10 }}>
+        <Ionicons name="arrow-back" size={23} color={colors.ink} />
+      </Pressable>
+      <View style={{ flex: 1 }} />
+      <Pressable onPress={toggleSaved} accessibilityRole="button" accessibilityLabel={saved ? "Remove bookmark" : "Bookmark opportunity"} style={{ width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" }}>
+        <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={21} color={colors.ink} />
+      </Pressable>
+    </View>
+
+    <View style={{ alignItems: "center", marginBottom: 18 }}>
+      <View style={{ width: 82, height: 82, borderRadius: 41, backgroundColor: colors.accentSoft, alignItems: "center", justifyContent: "center", marginBottom: 12 }}>
+        <Ionicons name="cube-outline" size={38} color={colors.accent} />
+      </View>
+      <Text style={{ color: colors.ink, fontSize: 20, fontWeight: "900", textAlign: "center" }}>{item.title}</Text>
+      <Text style={{ color: colors.muted, marginTop: 5, textAlign: "center" }}>{item.full_name || "Student"}</Text>
+    </View>
+
+    <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4, marginBottom: 18 }}>
+      {[
+        { icon: "briefcase-outline", label: "Type of work", value: item.job_type || "Flexible", color: "#F9D8E6" },
+        { icon: "location-outline", label: "Location", value: item.location || "Not specified", color: "#FFE9A9" },
+        { icon: "people-outline", label: "Level", value: item.level || "All levels", color: "#DDF3DE" },
+        { icon: "cash-outline", label: "Compensation", value: Number(item.price) ? `₦${Number(item.price).toLocaleString()}` : "Negotiable", color: "#E7F1FD" }
+      ].map(meta => <View key={meta.label} style={{ width: "48%", marginHorizontal: "1%", marginBottom: 8, borderRadius: 15, backgroundColor: meta.color, padding: 12 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 7 }}>
+          <Ionicons name={meta.icon as never} size={16} color="#171820" />
+          <Text style={{ color: "#171820", fontSize: 11 }}>{meta.label}</Text>
+        </View>
+        <Text numberOfLines={1} style={{ color: "#171820", fontWeight: "900", fontSize: 12 }}>{meta.value}</Text>
+      </View>)}
+    </View>
+
+    <Text style={{ color: colors.ink, fontSize: 18, fontWeight: "900", marginBottom: 10 }}>Description</Text>
+    <View style={{ marginBottom: 18 }}>
+      {descriptionItems.map((line, index) => <View key={`${index}-${line}`} style={{ flexDirection: "row", alignItems: "flex-start", marginBottom: 11 }}>
+        <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.accentSoft, alignItems: "center", justifyContent: "center", marginRight: 10 }}>
+          <Text style={{ color: colors.accent, fontWeight: "900", fontSize: 11 }}>{index + 1}</Text>
+        </View>
+        <Text style={{ color: colors.muted, flex: 1, lineHeight: 20, fontSize: 13 }}>{line}</Text>
+      </View>)}
+    </View>
+
+    {item.user_id !== user?.uid && <View style={{ gap: 8 }}>
+      <Pressable
+        onPress={request}
+        disabled={applying}
+        style={{ height: 54, borderRadius: 17, backgroundColor: "#171820", alignItems: "center", justifyContent: "center", opacity: applying ? 0.7 : 1 }}
+      >
+        <Text style={{ color: "#FFFFFF", fontWeight: "900", fontSize: 15 }}>{applying ? "Applying..." : "Apply now"}</Text>
+      </Pressable>
+      <Pressable onPress={message} style={{ height: 48, borderRadius: 15, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" }}>
+        <Text style={{ color: colors.ink, fontWeight: "800" }}>Message provider</Text>
+      </Pressable>
+    </View>}
 
     <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line, marginTop: 18 }]}>
       <Text style={{ color: colors.ink, fontSize: 18, fontWeight: "800" }}>Reviews</Text>

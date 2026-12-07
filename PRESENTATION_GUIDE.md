@@ -21,9 +21,13 @@ This guide is written for a short class or project presentation. Adjust the word
 
 > A student creates an account and verifies their email. They can then complete a profile, add a photo, and share a unique SkillBridge ID. Other students can use that ID to find them.
 >
-> In the Services area, students can browse listings or publish their own by adding a title, description, category, and optional price. Someone interested in a listing can send a request or message the student directly.
+> In the Services area, students can browse listings or publish their own by adding a title, description, category, and optional price. Someone interested in a listing can send a request or message the student directly. A completed interaction can be reviewed with a star rating and written comment.
 >
-> Messaging works in real time and supports text, images, and file attachments. Users can also change the app to light or dark mode and choose an accent color in their profile settings.
+> Messaging works in real time and supports text, images, and file attachments. Sent messages are aligned on the right, received messages are aligned on the left, and timestamps identify when each message was sent.
+>
+> Users choose whether they are looking for opportunities or are a recruiter. Finding another member creates a connection request rather than adding that member directly. The receiving member can accept or refuse the request.
+>
+> Users can also change the app to light or dark mode and choose an accent color in their profile settings.
 
 ### How it is built
 

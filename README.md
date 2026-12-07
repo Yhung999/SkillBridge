@@ -10,6 +10,9 @@ See the [project documentation](./PROJECT_DOCUMENTATION.md) for the architecture
 - Firestore-backed student profiles with profile photos and shareable student IDs
 - Browse, search, and create service listings
 - Send service requests
+- Choose a job-seeker or recruiter account type
+- Send, accept, or refuse connection requests
+- Submit and view service reviews
 - One-to-one messaging with realtime text, image, and file attachments
 - Foreground message notifications on iOS and Android
 - Saved light/dark appearance and six selectable accent colors
